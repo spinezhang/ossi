@@ -1,0 +1,7 @@
+config ZEPHYR_OSSI_MODULE
+	bool "Cross-platform operating system interface"
+	select REQUIRES_STD_C11
+	select REQUIRES_STD_CPP11
+	select EVENTS
+	help
+		This option enables the cross-platform operating system interface library and generator.

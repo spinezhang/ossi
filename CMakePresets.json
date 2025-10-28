@@ -1,0 +1,129 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+      "major": 3,
+      "minor": 19,
+      "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "common",
+      "description": "Common settings for all presets",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+          "CMAKE_PRESET_NAME": "${presetName}",
+          "CMAKE_C_STANDARD": "17",
+          "CMAKE_CXX_STANDARD": "17",
+          "CMAKE_OUTPUT_DIR": "${sourceDir}/build/${presetName}/output",
+          "CMAKE_EXPORT_COMPILE_COMMANDS": {
+              "type": "BOOL",
+              "value": "ON"
+          },
+          "CMAKE_USER_MAKE_RULES_OVERRIDE": {
+            "type": "FILEPATH",
+            "value": "${sourceDir}/cmake/overrides.cmake"
+          }
+      }
+    },
+    {
+      "name": "linux-debug",
+      "description": "Building library and test on Linux (or Docker)",
+      "inherits": "common",
+      "toolchainFile": "${sourceDir}/cmake/linux/toolchain.cmake",
+      "cacheVariables": {
+          "CMAKE_FLAGS_FILE": "${sourceDir}/cmake/linux/flags.cmake",
+          "CMAKE_BUILD_TYPE": "Debug",
+          "TARGET_OS": "linux",
+          "TESTING_ON_HOST": "YES"
+      }
+    },
+    {
+      "name": "arm-eabi-debug",
+      "toolchainFile": "${sourceDir}/cmake/arm_eabi/toolchain.cmake",
+      "displayName": "arm-none-eabi Debug",
+      "inherits": "common",
+      "cacheVariables": {
+          "CMAKE_FLAGS_FILE": "${sourceDir}/cmake/arm_eabi/rules.cmake",
+          "TARGET_OS": "freertos",
+          "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "zephyr-common",
+      "description": "Common zephyr settings",
+      "inherits": "common",
+      "toolchainFile": "${sourceDir}/cmake/zephyr/toolchain.cmake",
+      "generator": "Ninja",
+      "environment": {
+        "ZEPHYR_BASE": "${sourceDir}/../zephyr_nxp/zephyr",
+        "ZEPHYR_SDK_INSTALL_DIR": "$env{HOME}/zephyr-sdk-0.17.2",
+        "MCUX_VENV_PATH": "$env{HOME}/.venv/bin",
+        "ZEPHYR_TOOLCHAIN_VARIANT": "zephyr"
+      },
+      "cacheVariables": {
+        "APP_DIR": "${sourceDir}",
+        "CMAKE_RUNTIME_OUTPUT_DIRECTORY": "$env{binaryDir}",
+        "CMAKE_LIBRARY_OUTPUT_DIRECTORY": "$env{binaryDir}",
+        "CMAKE_ARCHIVE_OUTPUT_DIRECTORY": "$env{binaryDir}",
+        "TARGET_OS": "zephyr"
+      }
+    },
+    {
+      "name": "zephyr-qemu-debug",
+      "displayName": "Zephyr Debug",
+      "inherits": "zephyr-common",
+      "cacheVariables": {
+          "BOARD": "qemu_cortex_a9",
+          "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "zephyr-debug",
+      "displayName": "Zephyr Debug",
+      "inherits": "zephyr-common",
+      "cacheVariables": {
+          "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "zephyr-release",
+      "displayName": "Zephyr Debug",
+      "inherits": "zephyr-common",
+      "cacheVariables": {
+          "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "linux-debug",
+      "configurePreset": "linux-debug"
+    },
+    {
+      "name": "zephyr-debug",
+      "configurePreset": "zephyr-debug"
+    },
+    {
+      "name": "zephyr-qemu-debug",
+      "configurePreset": "zephyr-qemu-debug"
+    },
+    {
+      "name": "zephyr-release",
+      "configurePreset": "zephyr-release"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "linux-debug",
+      "configurePreset": "linux-debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "stopOnFailure": true
+      }
+    }
+  ]
+}

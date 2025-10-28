@@ -1,0 +1,7 @@
+build/
+*_build/
+build_*
+CMakeFiles/
+CMakeCache.txt
+build.ninja
+cmake_install.cmake
